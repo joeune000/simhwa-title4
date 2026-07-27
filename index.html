@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>경제는 나에게 맡겨! (4주제 - 심화)</title>
+<style>
+:root{
+  --bg:#fff7fa; --pink:#ff9fa7; --pink2:#ffd4d8; --mint:#a9e5d2;
+  --cyan:#afe8ea; --text:#414141; --white:#fff; --shadow:#d9d9d9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:"Nanum Gothic","Malgun Gothic",sans-serif;color:var(--text)}
+button{font:inherit}
+.app{height:100dvh;width:100%;max-width:1500px;margin:auto;overflow:hidden}
+.screen{display:none;width:100%;height:100%;overflow:hidden}.screen.active{display:flex;flex-direction:column}
+.home{width:min(960px,94vw);margin:auto;text-align:center}
+.home h1{margin:0;color:#ff7887;font-size:clamp(38px,7vh,76px);line-height:1.08;text-shadow:0 7px 0 #ffe1e5;font-weight:900}
+.credit{display:inline-block;margin:26px 0 0;padding:12px 28px;border-radius:28px;background:#fff;box-shadow:0 9px 20px rgba(0,0,0,.08);font-size:clamp(18px,2.6vh,28px);font-weight:800;color:#777}
+.menu{display:grid;gap:clamp(18px,3vh,34px);margin-top:clamp(34px,6vh,70px)}
+.menu button{border:5px solid #fff;border-radius:999px;padding:clamp(19px,3vh,34px);font-size:clamp(22px,3.8vh,38px);font-weight:900;color:#4b4b4b;box-shadow:0 11px 22px rgba(0,0,0,.12);cursor:pointer}
+.menu .m1{background:#ffd5bb}.menu .m2{background:#a8e5cf}.menu .m3{background:#afe6e9}
+
+.topbar{height:88px;flex:0 0 88px;background:#fff;display:flex;align-items:center;gap:16px;padding:10px 24px;box-shadow:0 8px 20px rgba(0,0,0,.06)}
+.counter{flex:0 0 auto;background:#ffaaa9;color:#fff;border-radius:25px;padding:12px 24px;font-size:clamp(24px,3.7vh,38px);font-weight:900;box-shadow:0 7px 0 #f39797}
+.progress{flex:1;height:22px;background:#e8e8e8;border-radius:30px;overflow:hidden}.fill{height:100%;background:var(--mint);transition:.25s}
+.content{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(12px,2vh,24px)}
+.homebar{height:98px;flex:0 0 98px;background:#fff;display:flex;justify-content:center;align-items:center}
+.homebtn{border:3px solid #eee;background:#fff;border-radius:28px;padding:14px 34px;font-size:clamp(20px,3vh,30px);font-weight:900;box-shadow:0 6px 0 #ddd;cursor:pointer}
+
+/* Mode 1 */
+.prompt{width:min(1120px,92vw);background:#fff;border:5px solid var(--cyan);border-radius:34px;padding:clamp(18px,3vh,38px);font-size:clamp(28px,4.7vh,52px);font-weight:900;text-align:center;box-shadow:0 12px 24px rgba(0,0,0,.07)}
+.instruction{margin:14px 0 8px;color:#ff8189;font-size:clamp(20px,3.2vh,34px);font-weight:900}
+.answerbox{width:min(880px,82vw);height:78px;border:5px dashed #ffb1b4;border-radius:26px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:clamp(30px,4.8vh,50px);font-weight:900;letter-spacing:5px}
+.keyboard{width:min(1080px,94vw);display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin-top:18px;background:#fff;border-radius:28px;padding:18px 22px;box-shadow:0 10px 22px rgba(0,0,0,.1)}
+.key{border:2px solid #e7e7e7;background:#fff;border-radius:13px;min-height:57px;font-size:clamp(22px,3.8vh,39px);font-weight:900;box-shadow:0 6px 0 #d7d7d7;cursor:pointer}
+.key.action{font-size:clamp(17px,2.6vh,27px)}.key.enter{background:#aee7e9;border-color:#78d1d5}.key.wide{grid-column:span 2}
+
+
+
+.keyboard-note{
+  margin-top:8px;
+  color:#777;
+  font-size:clamp(13px,1.9vh,18px);
+  font-weight:700;
+  text-align:center;
+}
+
+/* Mode 2 */
+.game-guide{width:min(1120px,94vw);background:#fff;border:5px solid var(--cyan);border-radius:30px;padding:clamp(12px,2vh,24px);text-align:center;font-size:clamp(23px,3.6vh,42px);font-weight:900;line-height:1.35}
+.game-guide strong{color:#ff7887}
+.game-area{position:relative;width:min(1180px,96vw);flex:1;min-height:260px;margin-top:10px;overflow:hidden;border-radius:28px;background:linear-gradient(#fff,#fffafd);box-shadow:inset 0 0 0 3px #f3eeee}
+.falling-card{position:absolute;top:-110px;width:clamp(86px,11vw,142px);min-height:96px;border:4px solid #fff;border-radius:22px;background:#fff;box-shadow:0 8px 18px rgba(0,0,0,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:900;cursor:pointer;touch-action:manipulation;user-select:none}
+.falling-card .icon{font-size:clamp(38px,6vw,70px);line-height:1}.falling-card .label{font-size:clamp(14px,1.8vw,22px)}
+.falling-card.target{outline:4px solid #ffd0d4}.falling-card.wrong{background:#fff0f1;outline:4px solid #ff9da6}.game-message{position:absolute;inset:auto 10px 12px;text-align:center;font-size:clamp(17px,2.4vh,26px);font-weight:900;color:#777;pointer-events:none}
+
+/* Mode 3 */
+.blank-sentence{width:min(1120px,92vw);background:#fff;border:5px solid var(--cyan);border-radius:34px;padding:clamp(24px,4vh,44px);font-size:clamp(30px,5vh,54px);font-weight:900;text-align:center}
+.blank{display:inline-block;min-width:170px;color:#ff7d87;border-bottom:7px solid #ff9da5;padding:0 12px}
+.options{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;margin-top:28px}
+.option{min-width:210px;border:none;border-radius:28px;background:#fff;padding:22px 35px;font-size:clamp(26px,4.3vh,46px);font-weight:900;box-shadow:0 10px 24px rgba(0,0,0,.1);cursor:pointer}
+.option.correct{background:#dff8e7}.option.wrong{background:#ffe4e4}
+
+/* feedback */
+.feedback{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(255,255,255,.18);z-index:9999;pointer-events:none}
+.feedback.show{display:flex}.symbol{font:900 min(42vw,350px)/1 Arial;color:red}.ftext{position:absolute;bottom:12%;background:#fff;border:4px solid #ff7777;border-radius:22px;padding:12px 24px;color:#d71920;font-size:32px;font-weight:900}
+
+/* responsive fit */
+@media(max-height:760px){
+ .topbar{height:68px;flex-basis:68px}.homebar{height:72px;flex-basis:72px}
+ .content{padding:8px}.prompt{padding:18px}.keyboard{margin-top:10px;padding:10px 14px;gap:6px}
+ .key{min-height:44px}.instruction{margin:7px 0}.answerbox{height:60px}
+ .game-guide{padding:12px}.game-area{margin-top:6px}
+ .blank-sentence{padding:22px}.options{margin-top:16px}
+}
+@media(max-width:700px){
+ .home{width:94vw}.menu button{padding:18px;font-size:22px}.credit{font-size:16px;padding:10px 18px}
+ .topbar{padding:8px 10px;gap:9px}.counter{padding:10px 14px;font-size:23px}
+ .content{padding:7px}.prompt{width:96vw;font-size:25px;padding:16px}.instruction{font-size:19px}.answerbox{width:92vw;height:58px;font-size:28px}
+ .keyboard{width:98vw;grid-template-columns:repeat(5,1fr);padding:10px;gap:6px;max-height:48vh;overflow:hidden}
+ .key{min-height:42px;font-size:24px}.key.wide{grid-column:span 1}.key.action{font-size:16px}
+ .game-guide{width:96vw;font-size:22px}.game-area{width:98vw}
+ .blank-sentence{width:96vw;font-size:27px;padding:20px 12px}.blank{min-width:120px}.option{min-width:130px;padding:17px 22px;font-size:28px}
+ .homebtn{padding:10px 18px;font-size:20px}
+}
+@media(max-height:560px){
+ .home h1{font-size:34px}.credit{margin-top:10px}.menu{margin-top:18px;gap:10px}.menu button{padding:12px}
+ .topbar{height:54px;flex-basis:54px}.homebar{height:56px;flex-basis:56px}
+ .keyboard{max-height:45vh}.key{min-height:35px}.prompt{font-size:22px;padding:10px}.answerbox{height:48px}
+ .game-guide{font-size:19px;padding:8px}.game-area{min-height:190px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<section id="home" class="screen active">
+  <div class="home">
+    <h1>경제는 나에게 맡겨!<br>(4주제 - 심화)</h1>
+    <div class="credit">- 제작: 돈비경제 강수향, 김조은, 조연희 -</div>
+    <div class="menu">
+      <button class="m1" onclick="startMode1()">모드 1: 뜻/단어 맞추기 (키보드)</button>
+      <button class="m2" onclick="startMode2()">모드 2: 떨어지는 어휘 그림 찾기</button>
+      <button class="m3" onclick="startMode3()">모드 3: 생활 문장 빈칸 채우기</button>
+    </div>
+  </div>
+</section>
+
+<section id="mode1" class="screen">
+  <div class="topbar"><div id="m1count" class="counter">1 / 4</div><div class="progress"><div id="m1fill" class="fill"></div></div></div>
+  <div class="content">
+    <div id="m1prompt" class="prompt"></div>
+    <div class="instruction">빈칸에 알맞은 단어를 적어 주세요.</div>
+    <div id="m1answer" class="answerbox"></div>
+    <div id="m1keyboard" class="keyboard"></div><div class="keyboard-note">쌍자음은 같은 자음을 빠르게 두 번 누르거나 길게 눌러요.</div>
+  </div>
+  <div class="homebar"><button class="homebtn" onclick="goHome()">🏠 홈으로 돌아가기</button></div>
+</section>
+
+<section id="mode2" class="screen mode2">
+  <div class="topbar"><div id="m2count" class="counter">찾은 개수: 0 / 10</div><div class="progress"><div id="m2fill" class="fill"></div></div></div>
+  <div class="content">
+    <div id="m2guide" class="game-guide"></div>
+    <div id="gameArea" class="game-area"><div id="gameMessage" class="game-message">그림이 내려오면 알맞은 그림을 눌러요.</div></div>
+  </div>
+  <div class="homebar"><button class="homebtn" onclick="goHome()">🏠 홈으로 돌아가기</button></div>
+</section>
+
+<section id="mode3" class="screen">
+  <div class="topbar"><div id="m3count" class="counter">1 / 8</div><div class="progress"><div id="m3fill" class="fill"></div></div></div>
+  <div class="content">
+    <div id="blankSentence" class="blank-sentence"></div>
+    <div id="blankOptions" class="options"></div>
+  </div>
+  <div class="homebar"><button class="homebtn" onclick="goHome()">🏠 홈으로 돌아가기</button></div>
+</section>
+</div>
+
+<div id="feedback" class="feedback"><div id="symbol" class="symbol"></div><div id="ftext" class="ftext"></div></div>
+
+<script>
+
+
+const topicData={
+  title:"경제는 나에게 맡겨!",
+  unit:"4주제 - 심화",
+  keywordsLabel:"지불 영수증 소비",
+  creators:["강수향","김조은","조연희"],
+  words:[
+    {word:"지불",meaning:"돈이나 카드로 계산하는 것",icon:"💳"},
+    {word:"영수증",meaning:"물건을 사고 돈을 낸 증거 종이",icon:"🧾"},
+    {word:"소비",meaning:"돈을 써서 물건을 사거나 쓰는 것",icon:"🛍️"}
+  ],
+  lifeSentences:[
+    {keyword:"지불",text:"계산대에서 카드로 물건값을 지불했어요."},
+    {keyword:"지불",text:"돈이나 카드로 계산하는 것을 지불이라고 해요."},
+    {keyword:"지불",text:"간식을 산 뒤 현금으로 값을 지불했어요."},
+    {keyword:"지불",text:"휴대폰을 이용해 주문한 물건값을 지불했어요."},
+
+    {keyword:"영수증",text:"계산을 마치고 돈을 낸 증거인 영수증을 받았어요."},
+    {keyword:"영수증",text:"산 물건과 낸 돈이 적힌 종이는 영수증이에요."},
+    {keyword:"영수증",text:"물건을 바꾸기 위해 영수증을 챙겼어요."},
+    {keyword:"영수증",text:"계산이 맞는지 영수증을 보고 확인했어요."},
+
+    {keyword:"소비",text:"필요한 학용품을 사는 데 돈을 쓰는 것은 소비예요."},
+    {keyword:"소비",text:"돈을 써서 물건을 사거나 쓰는 것을 소비라고 해요."},
+    {keyword:"소비",text:"용돈으로 간식을 사며 소비를 했어요."},
+    {keyword:"소비",text:"계획적인 소비를 하려고 살 물건을 미리 정했어요."}
+  ]
+};
+
+const $=id=>document.getElementById(id);
+const screens=[...document.querySelectorAll(".screen")];
+function show(id){screens.forEach(s=>s.classList.remove("active"));$(id).classList.add("active")}
+function goHome(){stopSpeech();stopMode2();show("home")}
+function speak(text){if(!("speechSynthesis" in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="ko-KR";u.rate=.82;window.speechSynthesis.speak(u)}
+function stopSpeech(){if("speechSynthesis" in window)window.speechSynthesis.cancel()}
+function showFeedback(ok){$("symbol").textContent=ok?"○":"×";$("ftext").textContent=ok?"정답입니다!":"다시 해 봅시다";$("feedback").classList.add("show");speak(ok?"정답입니다. 잘했어요.":"다시 해 봅시다.");setTimeout(()=>$("feedback").classList.remove("show"),850)}
+function shuffle(arr){return [...arr].sort(()=>Math.random()-.5)}
+
+/* Korean on-screen keyboard */
+const baseKeys=["ㅂ","ㅈ","ㄷ","ㄱ","ㅅ","ㅛ","ㅕ","ㅑ","ㅐ","ㅔ","ㅁ","ㄴ","ㅇ","ㄹ","ㅎ","ㅗ","ㅓ","ㅏ","ㅣ","지우기","ㅋ","ㅌ","ㅊ","ㅍ","ㅠ","ㅜ","ㅡ","입력"];
+const sentenceExtraKeys=["띄어쓰기","마침표"];
+function makeKeyboard(container,onKey,{sentenceMode=false}={}){
+  container.innerHTML="";
+  const keyList=sentenceMode
+    ? [...baseKeys.slice(0,-1),...sentenceExtraKeys,"입력"]
+    : baseKeys;
+
+  keyList.forEach(k=>{
+    const button=document.createElement("button");
+    button.className="key"+(
+      ["지우기","입력","띄어쓰기","마침표"].includes(k) ? " action" : ""
+    );
+    if(k==="띄어쓰기") button.classList.add("wide");
+    button.textContent=k;
+    button.type="button";
+
+    let pressTimer=null;
+    let longPressed=false;
+    let lastTapAt=0;
+
+    const cancelTimer=()=>{
+      if(pressTimer){
+        clearTimeout(pressTimer);
+        pressTimer=null;
+      }
+    };
+
+    button.addEventListener("pointerdown",()=>{
+      if(!doubleInitialMap[k]) return;
+      longPressed=false;
+      pressTimer=setTimeout(()=>{
+        longPressed=true;
+        onKey(doubleInitialMap[k],{replaceLast:false});
+      },520);
+    });
+
+    button.addEventListener("pointerup",cancelTimer);
+    button.addEventListener("pointercancel",cancelTimer);
+    button.addEventListener("pointerleave",cancelTimer);
+
+    button.addEventListener("click",()=>{
+      if(longPressed){
+        longPressed=false;
+        return;
+      }
+
+      const now=Date.now();
+      const quickDouble=
+        Boolean(doubleInitialMap[k]) &&
+        lastTapAt>0 &&
+        now-lastTapAt<=430;
+
+      if(quickDouble){
+        onKey(doubleInitialMap[k],{replaceLast:true});
+        lastTapAt=0;
+      }else{
+        onKey(k,{replaceLast:false});
+        lastTapAt=now;
+      }
+    });
+
+    container.appendChild(button);
+  });
+}
+
+const cho=["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+const jung=["ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","ㅘ","ㅙ","ㅚ","ㅛ","ㅜ","ㅝ","ㅞ","ㅟ","ㅠ","ㅡ","ㅢ","ㅣ"];
+const jong=["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+
+const doubleInitialMap={"ㄱ":"ㄲ","ㄷ":"ㄸ","ㅂ":"ㅃ","ㅅ":"ㅆ","ㅈ":"ㅉ"};
+const compoundVowelMap={
+  "ㅗㅏ":"ㅘ","ㅗㅐ":"ㅙ","ㅗㅣ":"ㅚ",
+  "ㅜㅓ":"ㅝ","ㅜㅔ":"ㅞ","ㅜㅣ":"ㅟ",
+  "ㅡㅣ":"ㅢ",
+  "ㅑㅣ":"ㅒ","ㅕㅣ":"ㅖ"
+};
+const compoundFinalMap={
+  "ㄱㅅ":"ㄳ","ㄴㅈ":"ㄵ","ㄴㅎ":"ㄶ",
+  "ㄹㄱ":"ㄺ","ㄹㅁ":"ㄻ","ㄹㅂ":"ㄼ","ㄹㅅ":"ㄽ","ㄹㅌ":"ㄾ","ㄹㅍ":"ㄿ","ㄹㅎ":"ㅀ",
+  "ㅂㅅ":"ㅄ"
+};
+const consonants=new Set(["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"]);
+const vowels=new Set(["ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","ㅘ","ㅙ","ㅚ","ㅛ","ㅜ","ㅝ","ㅞ","ㅟ","ㅠ","ㅡ","ㅢ","ㅣ"]);
+
+function combineVowel(chars,index){
+  const first=chars[index];
+  const second=chars[index+1];
+  const combined=compoundVowelMap[first+second];
+  if(combined) return {vowel:combined,used:2};
+  return {vowel:first,used:1};
+}
+
+function composeJamo(input){
+  const chars=[...input];
+  let result="";
+  let i=0;
+
+  while(i<chars.length){
+    const ch=chars[i];
+
+    if(ch===" " || ch==="." || ch==="," || ch==="!" || ch==="?"){
+      result+=ch;
+      i++;
+      continue;
+    }
+
+    let initial=ch;
+    let initialUsed=1;
+
+    // 같은 기본 자음을 두 번 누른 뒤 모음이 오면 쌍자음 초성으로 결합
+    if(doubleInitialMap[ch] && chars[i+1]===ch && vowels.has(chars[i+2])){
+      initial=doubleInitialMap[ch];
+      initialUsed=2;
+    }
+
+    const initialIndex=cho.indexOf(initial);
+    const vowelStart=i+initialUsed;
+
+    if(initialIndex>=0 && vowels.has(chars[vowelStart])){
+      const v=combineVowel(chars,vowelStart);
+      const vowelIndex=jung.indexOf(v.vowel);
+
+      if(vowelIndex>=0){
+        let used=initialUsed+v.used;
+        let finalIndex=0;
+
+        const f1=chars[i+used];
+        const f2=chars[i+used+1];
+        const f3=chars[i+used+2];
+
+        if(consonants.has(f1)){
+          // 뒤에 모음이 바로 오면 받침이 아니라 다음 음절 초성
+          if(!vowels.has(f2)){
+            const compound=compoundFinalMap[f1+f2];
+            if(compound && !vowels.has(f3)){
+              finalIndex=jong.indexOf(compound);
+              used+=2;
+            }else{
+              const candidate=jong.indexOf(f1);
+              if(candidate>0){
+                finalIndex=candidate;
+                used+=1;
+              }
+            }
+          }
+        }
+
+        result+=String.fromCharCode(0xAC00+(initialIndex*21+vowelIndex)*28+finalIndex);
+        i+=used;
+        continue;
+      }
+    }
+
+    result+=ch;
+    i++;
+  }
+
+  return result;
+}
+
+
+/* Mode 1 */
+const mode1Questions=[
+  {prompt:"돈이나 카드로 계산하는 것",answer:"지불"},
+  {prompt:"물건을 사고 돈을 낸 증거 종이",answer:"영수증"},
+  {prompt:"돈을 써서 물건을 사거나 쓰는 것",answer:"소비"},
+  {prompt:"Q. 계산대에서 현금이나 카드로 물건값을 내요.",answer:"지불"},
+  {prompt:"Q. 산 물건과 낸 돈이 적혀 있고 교환할 때 필요한 종이예요.",answer:"영수증"},
+  {prompt:"Q. 용돈을 써서 학용품이나 간식을 사는 행동이에요.",answer:"소비"}
+];
+let m1Index=0,m1Raw="";
+function startMode1(){m1Index=0;m1Raw="";show("mode1");makeKeyboard($("m1keyboard"),handleM1Key,{sentenceMode:false});renderM1()}
+function renderM1(){const q=mode1Questions[m1Index];$("m1prompt").textContent=q.prompt;$("m1count").textContent=`${m1Index+1} / ${mode1Questions.length}`;$("m1fill").style.width=`${(m1Index+1)/mode1Questions.length*100}%`;$("m1answer").textContent=composeJamo(m1Raw)}
+function handleM1Key(k,meta={}){
+  if(k==="지우기"){
+    m1Raw=m1Raw.slice(0,-1);
+    renderM1();
+    return;
+  }
+
+  if(k==="입력"){
+    const answer=composeJamo(m1Raw);
+    const expected=mode1Questions[m1Index].answer;
+    const ok=answer.replace(/\s/g,"")===expected.replace(/\s/g,"");
+    showFeedback(ok);
+
+    if(ok){
+      setTimeout(()=>{
+        m1Index+=1;
+        m1Raw="";
+        if(m1Index>=mode1Questions.length){
+          goHome();
+        }else{
+          renderM1();
+        }
+      },900);
+    }
+    return;
+  }
+
+  if(meta.replaceLast && m1Raw.length>0){
+    m1Raw=m1Raw.slice(0,-1)+k;
+  }else{
+    m1Raw+=k;
+  }
+  renderM1();
+}
+
+/* Mode 2: falling vocabulary-picture game */
+let m2Round=0,m2Found=0,m2SpawnTimer=null,m2AnimationFrame=null,m2LastTime=0;
+const m2Goal=10;
+function startMode2(){
+  stopMode2();
+  m2Round=0;
+  m2Found=0;
+  show("mode2");
+  startMode2Round();
+}
+function startMode2Round(){
+  clearGameCards();
+  m2Found=0;
+  renderMode2Status();
+  const target=topicData.words[m2Round];
+  $("m2guide").innerHTML=`위에서 떨어지는 <strong>[ ${target.icon} ${target.word} ]</strong> 그림을 ${m2Goal}번 찾으세요!`;
+  $("gameMessage").textContent="그림이 내려오면 알맞은 그림을 눌러요.";
+  m2SpawnTimer=setInterval(spawnFallingCard,650);
+  m2LastTime=performance.now();
+  m2AnimationFrame=requestAnimationFrame(animateFallingCards);
+}
+function renderMode2Status(){
+  $("m2count").textContent=`찾은 개수: ${m2Found} / ${m2Goal} · ${m2Round+1}번째 / ${topicData.words.length}`;
+  $("m2fill").style.width=`${((m2Round*m2Goal)+m2Found)/(topicData.words.length*m2Goal)*100}%`;
+}
+function spawnFallingCard(){
+  const area=$("gameArea");
+  if(!area || !area.isConnected) return;
+  const target=topicData.words[m2Round];
+  const useTarget=Math.random()<.42;
+  const choices=useTarget?target:shuffle(topicData.words.filter(item=>item.word!==target.word))[0];
+  const card=document.createElement("button");
+  card.type="button";
+  card.className=`falling-card${useTarget?" target":""}`;
+  card.dataset.word=choices.word;
+  card.dataset.y="-110";
+  card.dataset.speed=String(78+Math.random()*55);
+  card.style.left=`${Math.random()*Math.max(1,area.clientWidth-145)}px`;
+  card.innerHTML=`<span class="icon" aria-hidden="true">${choices.icon}</span><span class="label">${choices.word}</span>`;
+  card.setAttribute("aria-label",`${choices.word} 그림`);
+  card.addEventListener("click",()=>selectFallingCard(card));
+  area.appendChild(card);
+}
+function selectFallingCard(card){
+  if(card.dataset.word===topicData.words[m2Round].word){
+    card.remove();
+    m2Found++;
+    renderMode2Status();
+    $("gameMessage").textContent="잘 찾았어요!";
+    speak("잘 찾았어요.");
+    if(m2Found>=m2Goal) finishMode2Round();
+  }else{
+    card.classList.add("wrong");
+    $("gameMessage").textContent=`지금은 ${topicData.words[m2Round].word} 그림을 찾아요.`;
+    speak("다시 찾아보세요.");
+    setTimeout(()=>card.remove(),300);
+  }
+}
+function animateFallingCards(time){
+  const area=$("gameArea");
+  if(!area) return;
+  const delta=Math.min(40,time-m2LastTime)/1000;
+  m2LastTime=time;
+  area.querySelectorAll(".falling-card").forEach(card=>{
+    const y=Number(card.dataset.y)+Number(card.dataset.speed)*delta;
+    card.dataset.y=String(y);
+    card.style.transform=`translateY(${y}px)`;
+    if(y>area.clientHeight+120) card.remove();
+  });
+  m2AnimationFrame=requestAnimationFrame(animateFallingCards);
+}
+function finishMode2Round(){
+  if(m2SpawnTimer){clearInterval(m2SpawnTimer);m2SpawnTimer=null}
+  if(m2AnimationFrame){cancelAnimationFrame(m2AnimationFrame);m2AnimationFrame=null}
+  clearGameCards();
+  $("gameMessage").textContent="10개를 모두 찾았어요!";
+  showFeedback(true);
+  setTimeout(()=>{
+    m2Round++;
+    if(m2Round>=topicData.words.length) goHome();
+    else startMode2Round();
+  },1000);
+}
+function clearGameCards(){
+  const area=$("gameArea");
+  if(area) area.querySelectorAll(".falling-card").forEach(card=>card.remove());
+}
+function stopMode2(){
+  if(m2SpawnTimer){clearInterval(m2SpawnTimer);m2SpawnTimer=null}
+  if(m2AnimationFrame){cancelAnimationFrame(m2AnimationFrame);m2AnimationFrame=null}
+  clearGameCards();
+}
+
+/* Mode 3 */
+let m3Index=0;
+function startMode3(){m3Index=0;show("mode3");renderM3()}
+function renderM3(){
+  const item=topicData.lifeSentences[m3Index];
+  const html=item.text.split(item.keyword).join(`<span class="blank">[　　　]</span>`);
+  $("blankSentence").innerHTML=html;
+  $("m3count").textContent=`${m3Index+1} / ${topicData.lifeSentences.length}`;
+  $("m3fill").style.width=`${(m3Index+1)/topicData.lifeSentences.length*100}%`;
+  $("blankOptions").innerHTML="";
+  shuffle(topicData.words.map(w=>w.word)).forEach(word=>{
+    const b=document.createElement("button");b.className="option";b.textContent=word;
+    b.onclick=()=>{const ok=word===item.keyword;b.classList.add(ok?"correct":"wrong");showFeedback(ok);if(ok)setTimeout(()=>{m3Index++;if(m3Index>=topicData.lifeSentences.length)goHome();else renderM3()},900);else setTimeout(()=>b.classList.remove("wrong"),850)};
+    $("blankOptions").appendChild(b);
+  });
+}
+
+Object.assign(window,{startMode1,startMode2,startMode3,goHome});
+
+
+</script>
+</body>
+</html>
+<style>
+.key.wide{grid-column:span 2}
+@media(max-width:700px){
+  .key.wide{grid-column:span 2}
+}
+</style>
+
+<style>
+@media(max-height:700px){
+  .keyboard-note{margin-top:4px;font-size:13px}
+}
+</style>
+
+<style>
+.blank-sentence{line-height:1.45}
+</style>
